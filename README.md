@@ -25,6 +25,19 @@ JobTrack helps users organize their job search, monitor application progress, ma
 - Export reports to PDF
 - Dashboard charts and analytics
 
+
+## Application Screenshots
+
+### Dashboard
+![JobTrack Dashboard](screenshots/dashboard.png)
+
+### My Jobs
+![My Jobs](screenshots/my_jobs.png)
+
+### Add Job Application
+![Add Job](screenshots/add_job.png)
+
+
 ## Technologies Used
 
 - Python
