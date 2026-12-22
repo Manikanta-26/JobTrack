@@ -1,0 +1,114 @@
+
+{% extends 'applications/base.html' %}
+
+{% block title %}Add Job | JobTrack{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow p-4">
+
+            <h2 class="text-center mb-4">Add Job Application</h2>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">Company Name</label>
+                    <input type="text" name="company_name" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Job Title</label>
+                    <input type="text" name="job_title" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Location</label>
+                    <input type="text" name="job_location" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Job Type</label>
+                    <select name="job_type" class="form-select" required>
+                        <option value="">Select Job Type</option>
+                        <option value="Full Time">Full Time</option>
+                        <option value="Part Time">Part Time</option>
+                        <option value="Internship">Internship</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Salary</label>
+                    <input type="text" name="salary" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Application Date</label>
+                    <input type="date" name="application_date" class="form-control" required>
+                </div>
+
+                <hr>
+
+                <h5 class="fw-bold mb-3">Interview Details (Optional)</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Interview Date & Time</label>
+                    <input type="datetime-local" name="interview_date" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Job Link</label>
+                    <input type="url" name="job_link" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="3"></textarea>
+                </div>
+
+                <hr>
+
+                <h5 class="fw-bold mb-3">HR Contact Details (Optional)</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">HR Name</label>
+                    <input type="text" name="hr_name" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">HR Email</label>
+                    <input type="email" name="hr_email" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">HR Phone</label>
+                    <input type="text" name="hr_phone" class="form-control">
+                </div>
+
+                <hr>
+
+                <h5 class="fw-bold mb-3">Notes & Follow-up</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Application Notes</label>
+                    <textarea name="notes" class="form-control" rows="4"
+                        placeholder="Write your interview preparation notes or updates..."></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Follow-up Date</label>
+                    <input type="date" name="follow_up_date" class="form-control">
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Save Application
+                </button>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

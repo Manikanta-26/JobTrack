@@ -1,0 +1,144 @@
+
+{% extends 'applications/base.html' %}
+
+{% block title %}Edit Job | JobTrack{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="card shadow p-4 mx-auto" style="max-width: 700px;">
+
+        <h2 class="text-center mb-4">Edit Job Application</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Company Name</label>
+                <input type="text" name="company_name"
+                       class="form-control"
+                       value="{{ job.company_name }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Job Title</label>
+                <input type="text" name="job_title"
+                       class="form-control"
+                       value="{{ job.job_title }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Location</label>
+                <input type="text" name="job_location"
+                       class="form-control"
+                       value="{{ job.job_location }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Job Type</label>
+                <input type="text" name="job_type"
+                       class="form-control"
+                       value="{{ job.job_type }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Salary</label>
+                <input type="text" name="salary"
+                       class="form-control"
+                       value="{{ job.salary }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Application Date</label>
+                <input type="date" name="application_date"
+                       class="form-control"
+                       value="{{ job.application_date|date:'Y-m-d' }}"
+                       required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Application Status</label>
+                <select name="status" class="form-select">
+                    <option value="Applied" {% if job.status == 'Applied' %}selected{% endif %}>Applied</option>
+                    <option value="Interview" {% if job.status == 'Interview' %}selected{% endif %}>Interview</option>
+                    <option value="Selected" {% if job.status == 'Selected' %}selected{% endif %}>Selected</option>
+                    <option value="Rejected" {% if job.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Interview Date</label>
+                <input type="datetime-local" name="interview_date"
+                       class="form-control"
+                       value="{{ job.interview_date|date:'Y-m-d\TH:i' }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Job Link</label>
+                <input type="url" name="job_link"
+                       class="form-control"
+                       value="{{ job.job_link }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea name="description"
+                          class="form-control"
+                          rows="4">{{ job.description }}</textarea>
+            </div>
+
+            <hr>
+            <h5 class="mb-3">HR Contact Details</h5>
+
+            <div class="mb-3">
+                <label class="form-label">HR Name</label>
+                <input type="text" name="hr_name"
+                       class="form-control"
+                       value="{{ job.hr_name }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">HR Email</label>
+                <input type="email" name="hr_email"
+                       class="form-control"
+                       value="{{ job.hr_email }}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">HR Phone</label>
+                <input type="text" name="hr_phone"
+                       class="form-control"
+                       value="{{ job.hr_phone }}">
+            </div>
+
+            <hr>
+            <h5 class="mb-3">Notes & Follow-up</h5>
+
+            <div class="mb-3">
+                <label class="form-label">Application Notes</label>
+                <textarea name="notes"
+                          class="form-control"
+                          rows="4">{{ job.notes }}</textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Follow-up Date</label>
+                <input type="date" name="follow_up_date"
+                       class="form-control"
+                       value="{{ job.follow_up_date|date:'Y-m-d' }}">
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Update Application
+            </button>
+
+            <a href="{% url 'my_jobs' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}

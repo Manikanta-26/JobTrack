@@ -1,0 +1,261 @@
+
+{% extends 'applications/base.html' %}
+
+{% block title %}My Jobs | JobTrack{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card shadow p-4">
+
+        <h2 class="text-center mb-4">My Job Applications</h2>
+
+        <!-- Export Buttons -->
+        <div class="text-end mb-3">
+
+            <a href="{% url 'export_jobs' %}"
+               class="btn btn-success me-2">
+                Export to Excel
+            </a>
+
+            <a href="{% url 'export_jobs_pdf' %}"
+               class="btn btn-danger">
+                Export to PDF
+            </a>
+
+        </div>
+
+        <!-- Search and Filter -->
+        <form method="GET"
+              action="{% url 'my_jobs' %}"
+              class="mb-4">
+
+            <div class="row g-2">
+
+                <div class="col-md-6">
+
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search company or job title..."
+                        value="{{ search_query }}">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <select name="status" class="form-select">
+
+                        <option value="">All Statuses</option>
+
+                        <option value="Applied"
+                            {% if status_filter == 'Applied' %}selected{% endif %}>
+                            Applied
+                        </option>
+
+                        <option value="Interview"
+                            {% if status_filter == 'Interview' %}selected{% endif %}>
+                            Interview
+                        </option>
+
+                        <option value="Selected"
+                            {% if status_filter == 'Selected' %}selected{% endif %}>
+                            Selected
+                        </option>
+
+                        <option value="Rejected"
+                            {% if status_filter == 'Rejected' %}selected{% endif %}>
+                            Rejected
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Search
+                    </button>
+
+                </div>
+
+            </div>
+
+            <a href="{% url 'my_jobs' %}"
+               class="btn btn-outline-secondary btn-sm mt-2">
+                Clear Filters
+            </a>
+
+        </form>
+
+        <hr>
+
+        <!-- Job Applications -->
+        {% for job in jobs %}
+
+            <div class="border rounded p-3 mb-3">
+
+                <h5 class="fw-bold">
+                    {{ job.company_name }}
+                </h5>
+
+                <p>
+                    <strong>Job Title:</strong>
+                    {{ job.job_title }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ job.job_location }}
+                </p>
+
+                <p>
+                    <strong>Current Status:</strong>
+                    {{ job.status }}
+                </p>
+
+                <!-- Update Status -->
+                <form method="POST"
+                      action="{% url 'update_status' job.id %}"
+                      class="d-flex gap-2 mb-3">
+
+                    {% csrf_token %}
+
+                    <select name="status"
+                            class="form-select form-select-sm"
+                            style="max-width: 160px;">
+
+                        <option value="Applied"
+                            {% if job.status == 'Applied' %}selected{% endif %}>
+                            Applied
+                        </option>
+
+                        <option value="Interview"
+                            {% if job.status == 'Interview' %}selected{% endif %}>
+                            Interview
+                        </option>
+
+                        <option value="Selected"
+                            {% if job.status == 'Selected' %}selected{% endif %}>
+                            Selected
+                        </option>
+
+                        <option value="Rejected"
+                            {% if job.status == 'Rejected' %}selected{% endif %}>
+                            Rejected
+                        </option>
+
+                    </select>
+
+                    <button type="submit"
+                            class="btn btn-success btn-sm">
+                        Update Status
+                    </button>
+
+                </form>
+
+                <p>
+                    <strong>Applied Date:</strong>
+                    {{ job.application_date }}
+                </p>
+
+                <!-- Interview Schedule -->
+                {% if job.interview_date %}
+
+                    <p class="text-primary">
+                        <strong>Interview Schedule:</strong>
+                        {{ job.interview_date|date:"d M Y, h:i A" }}
+                    </p>
+
+                {% else %}
+
+                    <p class="text-muted">
+                        <strong>Interview Schedule:</strong>
+                        Not scheduled
+                    </p>
+
+                {% endif %}
+
+                <!-- Edit Button -->
+                <a href="{% url 'edit_job' job.id %}"
+                   class="btn btn-warning btn-sm">
+                    Edit
+                </a>
+
+                <!-- Delete Button -->
+                <form method="POST"
+                      action="{% url 'delete_job' job.id %}"
+                      style="display:inline;">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-danger btn-sm"
+                            onclick="return confirm('Are you sure you want to delete this application?');">
+                        Delete
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <p class="text-center text-muted py-4">
+                No matching job applications found.
+            </p>
+
+        {% endfor %}
+
+        <!-- Bottom Buttons -->
+        <a href="{% url 'add_job' %}"
+           class="btn btn-primary">
+            + Add New Application
+        </a>
+
+        <a href="{% url 'home' %}"
+           class="btn btn-secondary mt-2">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+
+        <div class="d-flex justify-content-center align-items-center gap-2 mt-4">
+
+            {% if page_obj.has_previous %}
+
+                <a href="?page={{ page_obj.previous_page_number }}&search={{ search_query|urlencode }}&status={{ status_filter|urlencode }}"
+                   class="btn btn-outline-primary">
+                    Previous
+                </a>
+
+            {% endif %}
+
+            <span class="fw-bold">
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a href="?page={{ page_obj.next_page_number }}&search={{ search_query|urlencode }}&status={{ status_filter|urlencode }}"
+                   class="btn btn-outline-primary">
+                    Next
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

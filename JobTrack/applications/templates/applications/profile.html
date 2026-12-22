@@ -1,0 +1,57 @@
+
+{% extends 'applications/base.html' %}
+
+{% block title %}My Profile | JobTrack{% endblock %}
+
+{% block content %}
+
+<div class="container py-3">
+
+    <h2 class="fw-bold mb-4">My Profile</h2>
+
+    <div class="card shadow-sm p-4" style="max-width: 650px;">
+
+        <div class="text-center mb-4">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto"
+                 style="width: 90px; height: 90px; font-size: 35px;">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <h4 class="fw-bold mt-3">
+                {{ request.user.username }}
+            </h4>
+
+            <p class="text-muted">JobTrack Member</p>
+        </div>
+
+        <hr>
+
+        <div class="mb-3">
+            <label class="text-muted">Username</label>
+            <h6>{{ request.user.username }}</h6>
+        </div>
+
+        <div class="mb-3">
+            <label class="text-muted">Email Address</label>
+            <h6>{{ request.user.email|default:"Not provided" }}</h6>
+        </div>
+
+        <div class="mb-3">
+            <label class="text-muted">Account Created</label>
+            <h6>{{ request.user.date_joined|date:"d M Y" }}</h6>
+        </div>
+
+        <div class="mb-3">
+            <label class="text-muted">Total Job Applications</label>
+            <h6>{{ request.user.jobapplication_set.count }}</h6>
+        </div>
+
+        <a href="{% url 'home' %}" class="btn btn-primary mt-3">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

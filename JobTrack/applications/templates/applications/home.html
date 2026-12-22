@@ -1,0 +1,27 @@
+
+{% extends 'applications/base.html' %}
+
+{% block title %}Home | JobTrack{% endblock %}
+
+{% block content %}
+
+<div class="text-center py-5">
+    <h1 class="display-4 fw-bold">Welcome to JobTrack</h1>
+
+    <p class="lead text-muted mt-3">
+        Manage your job applications in one place.
+        Track applications, interviews and career progress.
+    </p>
+
+    <div class="mt-4">
+        <a href="/login/" class="btn btn-primary btn-lg me-2">
+            Login
+        </a>
+
+        <a href="/register/" class="btn btn-outline-dark btn-lg">
+            Register
+        </a>
+    </div>
+</div>
+
+{% endblock %}

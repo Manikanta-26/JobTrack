@@ -1,0 +1,482 @@
+
+{% extends 'applications/base.html' %}
+
+{% block title %}Dashboard | JobTrack{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold">Dashboard</h2>
+            <p class="text-muted">
+                Welcome back, {{ request.user.username }}!
+                Here's your job application overview.
+            </p>
+        </div>
+<div class="d-flex gap-2 flex-wrap">
+    <a href="{% url 'export_dashboard_pdf' %}"
+       class="btn btn-danger">
+        <i class="bi bi-file-pdf"></i> Download Dashboard PDF
+    </a>
+
+    <a href="{% url 'add_job' %}" class="btn btn-primary">
+        + Add Application
+    </a>
+</div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl">
+            <div class="card shadow-sm p-3 h-100">
+                <p class="text-muted mb-1">Total Applications</p>
+                <h2 class="fw-bold">{{ total_jobs }}</h2>
+                <small class="text-muted">All applications</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl">
+            <div class="card shadow-sm p-3 h-100">
+                <p class="text-muted mb-1">Applied</p>
+                <h2 class="fw-bold text-primary">{{ applied_count }}</h2>
+                <small class="text-muted">Applications submitted</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl">
+            <div class="card shadow-sm p-3 h-100">
+                <p class="text-muted mb-1">Interviews</p>
+                <h2 class="fw-bold text-warning">{{ interview_count }}</h2>
+                <small class="text-muted">Interview stage</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl">
+            <div class="card shadow-sm p-3 h-100">
+                <p class="text-muted mb-1">Selected</p>
+                <h2 class="fw-bold text-success">{{ selected_count }}</h2>
+                <small class="text-muted">Successful applications</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl">
+            <div class="card shadow-sm p-3 h-100">
+                <p class="text-muted mb-1">Rejected</p>
+                <h2 class="fw-bold text-danger">{{ rejected_count }}</h2>
+                <small class="text-muted">Unsuccessful applications</small>
+            </div>
+        </div>
+
+    </div>
+
+<!-- JobTrack Analytics -->
+<div class="card shadow-sm p-4 mt-4">
+
+    <h4 class="fw-bold mb-4">Job Application Analytics</h4>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <div class="border rounded p-3 text-center">
+                <h6 class="text-muted">Application Success Rate</h6>
+                <h2 class="text-success fw-bold">
+                    {{ success_rate }}%
+                </h2>
+                <small class="text-muted">Selected applications / Total applications</small>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="border rounded p-3 text-center">
+                <h6 class="text-muted">Interview Conversion Rate</h6>
+                <h2 class="text-primary fw-bold">
+                    {{ interview_conversion }}%
+                </h2>
+                <small class="text-muted">Selected applications / Interview applications</small>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+ <!-- Monthly Application Statistics -->
+<div class="card shadow-sm p-4 mt-4 mb-4">
+
+    <h5 class="fw-bold mb-3">Monthly Application Statistics</h5>
+
+    <div style="height: 320px;">
+        <canvas id="monthlyChart"></canvas>
+    </div>
+
+</div>
+
+    <!-- Chart and Summary -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm p-4 h-100">
+                <h5 class="fw-bold mb-3">Application Status Overview</h5>
+
+                <div style="max-width: 420px; height: 320px; margin: auto;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm p-4 h-100">
+                <h5 class="fw-bold mb-4">Application Summary</h5>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Applied</span>
+                    <strong>{{ applied_count }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Interviews</span>
+                    <strong>{{ interview_count }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Selected</span>
+                    <strong>{{ selected_count }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span>Rejected</span>
+                    <strong>{{ rejected_count }}</strong>
+                </div>
+
+                <hr>
+
+                <a href="{% url 'my_jobs' %}"
+                   class="btn btn-outline-primary w-100">
+                    View All Applications
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+<!-- Upcoming Interviews -->
+<div class="card shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Upcoming Interviews</h5>
+    <a href="{% url 'send_interview_reminders' %}"
+   class="btn btn-outline-primary btn-sm mb-3">
+    Send Interview Reminders
+</a>
+    <a href="{% url 'send_followup_reminders' %}"
+   class="btn btn-warning">
+    Send Follow-up Reminders
+</a>
+
+    {% for job in upcoming_interviews %}
+        <div class="border rounded p-3 mb-2">
+            <div class="d-flex justify-content-between flex-wrap">
+                <strong>{{ job.company_name }}</strong>
+
+                <span class="text-primary">
+                    {{ job.interview_date|date:"d M Y, h:i A" }}
+                </span>
+            </div>
+
+            <div class="text-muted">
+                {{ job.job_title }}
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted mb-0">
+            No upcoming interviews scheduled.
+        </p>
+    {% endfor %}
+</div>
+
+<!-- Follow-up Reminder Notifications -->
+<div class="card shadow-sm p-4 mb-4">
+
+    <h5 class="fw-bold mb-4">
+        <i class="bi bi-bell text-primary"></i>
+        Follow-up Reminder Notifications
+    </h5>
+
+    <!-- Overdue Follow-ups -->
+    <h6 class="text-danger fw-bold mb-3">
+        <i class="bi bi-exclamation-circle"></i>
+        Overdue Follow-ups ({{ overdue_followups|length }})
+    </h6>
+
+    {% for job in overdue_followups %}
+        <div class="border border-danger rounded p-3 mb-2">
+            <div class="d-flex justify-content-between flex-wrap">
+                <div>
+                    <strong>{{ job.company_name }}</strong>
+                    <div class="text-muted small">{{ job.job_title }}</div>
+                    <div class="small">HR: {{ job.hr_name|default:"Not provided" }}</div>
+                </div>
+
+                <div class="text-end">
+                    <span class="badge bg-danger">Overdue</span>
+                    <div class="text-danger small mt-2">
+                        {{ job.follow_up_date|date:"d M Y" }}
+                    </div>
+                    <a href="{% url 'edit_job' job.id %}"
+                       class="btn btn-sm btn-outline-danger mt-2">
+                        Update
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted small">No overdue follow-ups.</p>
+    {% endfor %}
+
+    <hr>
+
+    <!-- Today's Follow-ups -->
+    <h6 class="text-warning fw-bold mb-3">
+        <i class="bi bi-calendar-event"></i>
+        Due Today ({{ today_followups|length }})
+    </h6>
+
+    {% for job in today_followups %}
+        <div class="border border-warning rounded p-3 mb-2">
+            <div class="d-flex justify-content-between flex-wrap">
+                <div>
+                    <strong>{{ job.company_name }}</strong>
+                    <div class="text-muted small">{{ job.job_title }}</div>
+                    <div class="small">HR: {{ job.hr_name|default:"Not provided" }}</div>
+                </div>
+
+                <div class="text-end">
+                    <span class="badge bg-warning text-dark">Due Today</span>
+                    <div class="small mt-2">
+                        {{ job.follow_up_date|date:"d M Y" }}
+                    </div>
+                    <a href="{% url 'edit_job' job.id %}"
+                       class="btn btn-sm btn-outline-warning mt-2">
+                        Update
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted small">No follow-ups due today.</p>
+    {% endfor %}
+
+    <hr>
+
+    <!-- Upcoming Follow-ups -->
+    <h6 class="text-primary fw-bold mb-3">
+        <i class="bi bi-calendar-check"></i>
+        Upcoming Follow-ups (Next 5)
+    </h6>
+
+    {% for job in upcoming_followups %}
+        <div class="border rounded p-3 mb-2">
+            <div class="d-flex justify-content-between flex-wrap">
+                <div>
+                    <strong>{{ job.company_name }}</strong>
+                    <div class="text-muted small">{{ job.job_title }}</div>
+                    <div class="small">HR: {{ job.hr_name|default:"Not provided" }}</div>
+                </div>
+
+                <div class="text-end">
+                    <span class="badge bg-primary">Upcoming</span>
+                    <div class="text-primary small mt-2">
+                        {{ job.follow_up_date|date:"d M Y" }}
+                    </div>
+                    <a href="{% url 'edit_job' job.id %}"
+                       class="btn btn-sm btn-outline-primary mt-2">
+                        Update
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted small">No upcoming follow-ups.</p>
+    {% endfor %}
+
+</div>
+
+
+<!-- Recent Activity -->
+<div class="card shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Recent Activity</h5>
+
+    {% for job in recent_activity %}
+        <div class="d-flex justify-content-between align-items-center border-bottom py-3 flex-wrap">
+            <div>
+                <strong>{{ job.company_name }}</strong>
+                <div class="text-muted small">
+                    {{ job.job_title }}
+                </div>
+                <div class="text-muted small">
+                    Added on {{ job.created_at|date:"d M Y, h:i A" }}
+                </div>
+            </div>
+
+            <span class="badge bg-primary">
+                {{ job.status }}
+            </span>
+        </div>
+    {% empty %}
+        <p class="text-muted mb-0">
+            No recent activity available.
+        </p>
+    {% endfor %}
+</div>
+
+
+    <!-- Recent Applications -->
+    <div class="card shadow-sm p-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Recent Applications</h5>
+
+            <a href="{% url 'my_jobs' %}" class="text-decoration-none">
+                View All →
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Company</th>
+                        <th>Job Title</th>
+                        <th>Location</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for job in recent_jobs %}
+                    <tr>
+                        <td class="fw-bold">{{ job.company_name }}</td>
+                        <td>{{ job.job_title }}</td>
+                        <td>{{ job.job_location }}</td>
+                        <td>{{ job.application_date }}</td>
+                        <td>
+                            {% if job.status == 'Selected' %}
+                                <span class="badge bg-success">Selected</span>
+                            {% elif job.status == 'Rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% elif job.status == 'Interview' %}
+                                <span class="badge bg-warning text-dark">Interview</span>
+                            {% else %}
+                                <span class="badge bg-primary">{{ job.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No applications yet. Add your first job!
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{{ chart_data|json_script:"chart-data" }}
+{{ monthly_labels|json_script:"monthly-labels" }}
+{{ monthly_counts|json_script:"monthly-counts" }}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const chartElement = document.getElementById('statusChart');
+    const chartData = JSON.parse(
+        document.getElementById('chart-data').textContent
+    );
+
+    new Chart(chartElement, {
+        type: 'doughnut',
+
+        data: {
+            labels: ['Applied', 'Interview', 'Selected', 'Rejected'],
+
+            datasets: [{
+                data: chartData,
+                backgroundColor: [
+                    '#3B82F6',
+                    '#F59E0B',
+                    '#22C55E',
+                    '#EF4444'
+                ],
+                borderWidth: 0,
+                hoverOffset: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            },
+
+            cutout: '65%'
+        }
+    });
+        // Monthly Application Statistics
+    const monthlyLabels = JSON.parse(
+        document.getElementById('monthly-labels').textContent
+    );
+
+    const monthlyCounts = JSON.parse(
+        document.getElementById('monthly-counts').textContent
+    );
+
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+
+        data: {
+            labels: monthlyLabels,
+
+            datasets: [{
+                label: 'Applications',
+                data: monthlyCounts,
+                backgroundColor: '#3B82F6',
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}
